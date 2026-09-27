@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Pencil, RefreshCw, Share2, Sparkles } from "lucide-react";
 import {
   FACT_PROMPTS,
-  MAX_OPTIONS,
   QUIZ_SIZE,
   type Fact,
   type StoredQuiz,
@@ -51,7 +50,7 @@ function Index() {
   // ---- Builder state ----
   const [prompts, setPrompts] = useState<string[]>(() => shuffle(FACT_PROMPTS).slice(0, QUIZ_SIZE));
   const [buildIndex, setBuildIndex] = useState(0);
-  const [question, setQuestion] = useState(prompts[0]);
+  const [question, setQuestion] = useState<string>(prompts[0] ?? FACT_PROMPTS[0]);
   const [optionTexts, setOptionTexts] = useState<string[]>(["", "", "", ""]);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [draftFacts, setDraftFacts] = useState<Fact[]>([]);
@@ -69,7 +68,7 @@ function Index() {
 
   const canSave = useMemo(() => {
     const filled = optionTexts.map((t) => t.trim()).filter(Boolean);
-    return filled.length >= 2 && correctIdx !== null && optionTexts[correctIdx].trim().length > 0;
+    return filled.length >= 2 && correctIdx !== null && (optionTexts[correctIdx]?.trim().length ?? 0) > 0;
   }, [optionTexts, correctIdx]);
 
   function resetBuilder() {
@@ -83,14 +82,14 @@ function Index() {
     if (!trimmed) return;
     setFriendName(trimmed);
     resetBuilder();
-    setQuestion(prompts[0]);
+    setQuestion(prompts[0] ?? FACT_PROMPTS[0]);
     setOptionTexts(["", "", "", ""]);
     setCorrectIdx(null);
     setScreen("build");
   }
 
   function loadDraftPrompt(nextIndex: number, nextPrompts: string[]) {
-    setQuestion(nextPrompts[nextIndex]);
+    setQuestion(nextPrompts[nextIndex] ?? FACT_PROMPTS[0]);
     setOptionTexts(["", "", "", ""]);
     setCorrectIdx(null);
     setBuildIndex(nextIndex);
@@ -135,6 +134,7 @@ function Index() {
     setChosen(text);
     window.setTimeout(() => {
       const fact = quizFacts[quizIndex];
+      if (!fact) return;
       const next = [...answered, { fact, chosenText: text }];
       setAnswered(next);
       if (quizIndex + 1 < quizFacts.length) {
@@ -424,6 +424,10 @@ function Index() {
 
   if (screen === "quiz") {
     const fact = quizFacts[quizIndex];
+    if (!fact) {
+      setScreen("home");
+      return null;
+    }
     if (shuffledRef.current.id !== fact.id) {
       shuffledRef.current = { id: fact.id, options: shuffle(fact.options) };
     }
