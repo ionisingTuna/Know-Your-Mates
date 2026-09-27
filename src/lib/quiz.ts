@@ -60,15 +60,24 @@ export const VERDICTS: { min: number; title: string; blurb: string }[] = [
   },
 ];
 
-export function verdictFor(score: number) {
-  return VERDICTS.find((v) => score >= v.min) ?? VERDICTS[VERDICTS.length - 1];
+export function verdictFor(score: number): { min: number; title: string; blurb: string } {
+  return (
+    VERDICTS.find((v) => score >= v.min) ?? {
+      min: 0,
+      title: "Total Strangers",
+      blurb: "Were you even at the same birthday party? Go reconnect.",
+    }
+  );
 }
 
 export function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    const a = copy[i]!;
+    const b = copy[j]!;
+    copy[i] = b;
+    copy[j] = a;
   }
   return copy;
 }
