@@ -62,7 +62,6 @@ function Index() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [answered, setAnswered] = useState<AnsweredFact[]>([]);
   const [lastScore, setLastScore] = useState(0);
-  const [sharedNote, setSharedNote] = useState(false);
   const shuffledRef = useRef<{ id: string; options: { text: string; correct: boolean }[] }>({
     id: "",
     options: [],
