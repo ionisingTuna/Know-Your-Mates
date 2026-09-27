@@ -62,6 +62,11 @@ function Index() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [answered, setAnswered] = useState<AnsweredFact[]>([]);
   const [lastScore, setLastScore] = useState(0);
+  const [sharedNote, setSharedNote] = useState(false);
+  const shuffledRef = useRef<{ id: string; options: { text: string; correct: boolean }[] }>({
+    id: "",
+    options: [],
+  });
 
   const canSave = useMemo(() => {
     const filled = optionTexts.map((t) => t.trim()).filter(Boolean);
@@ -420,7 +425,10 @@ function Index() {
 
   if (screen === "quiz") {
     const fact = quizFacts[quizIndex];
-    const options = useMemo(() => shuffle(fact.options), [fact]);
+    if (shuffledRef.current.id !== fact.id) {
+      shuffledRef.current = { id: fact.id, options: shuffle(fact.options) };
+    }
+    const options = shuffledRef.current.options;
     const correctText = fact.options.find((o) => o.correct)?.text ?? "";
     return (
       <Shell>
@@ -499,7 +507,7 @@ function Index() {
           {["left-8", "left-24", "left-40", "left-56", "left-72"].map((pos, i) => (
             <span
               key={pos}
-              className={`anim-confetti absolute top-0 left-[--left] size-2 rounded-full ${pos}`}
+              className={`anim-confetti absolute top-0 size-2 rounded-full ${pos}`}
               style={
                 [
                   { background: "var(--color-sun)" },
@@ -507,7 +515,7 @@ function Index() {
                   { background: "var(--color-teal)", animationDelay: "0.3s" },
                   { background: "var(--color-coral)", animationDelay: "0.45s" },
                   { background: "var(--color-sun)", animationDelay: "0.6s" },
-                ][i] as React.CSSProperties
+                ][i] as CSSProperties
               }
             />
           ))}
@@ -599,7 +607,7 @@ function Index() {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-cream font-body text-ink">
       {children}
@@ -607,7 +615,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Header({ right }: { right?: React.ReactNode }) {
+function Header({ right }: { right?: ReactNode }) {
   return (
     <header className="flex items-center justify-between px-5 pb-3 pt-5">
       <div className="flex items-center gap-2">
