@@ -44,13 +44,16 @@ function Index() {
   const [saved, setSaved] = useState<StoredQuiz | null>(null);
 
   useEffect(() => {
+    // Hydrate from localStorage after mount: SSR must render the empty state
+    // first, so this cannot be a lazy useState initializer (hydration mismatch).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSaved(loadQuiz());
   }, []);
 
   // ---- Builder state ----
   const [prompts, setPrompts] = useState<string[]>(() => shuffle(FACT_PROMPTS).slice(0, QUIZ_SIZE));
   const [buildIndex, setBuildIndex] = useState(0);
-  const [question, setQuestion] = useState<string>(prompts[0] ?? FACT_PROMPTS[0]);
+  const [question, setQuestion] = useState<string>(prompts[0] ?? FACT_PROMPTS[0] ?? "");
   const [optionTexts, setOptionTexts] = useState<string[]>(["", "", "", ""]);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [draftFacts, setDraftFacts] = useState<Fact[]>([]);
@@ -68,7 +71,9 @@ function Index() {
 
   const canSave = useMemo(() => {
     const filled = optionTexts.map((t) => t.trim()).filter(Boolean);
-    return filled.length >= 2 && correctIdx !== null && (optionTexts[correctIdx]?.trim().length ?? 0) > 0;
+    return (
+      filled.length >= 2 && correctIdx !== null && (optionTexts[correctIdx]?.trim().length ?? 0) > 0
+    );
   }, [optionTexts, correctIdx]);
 
   function resetBuilder() {
@@ -82,14 +87,14 @@ function Index() {
     if (!trimmed) return;
     setFriendName(trimmed);
     resetBuilder();
-    setQuestion(prompts[0] ?? FACT_PROMPTS[0]);
+    setQuestion(prompts[0] ?? FACT_PROMPTS[0] ?? "");
     setOptionTexts(["", "", "", ""]);
     setCorrectIdx(null);
     setScreen("build");
   }
 
   function loadDraftPrompt(nextIndex: number, nextPrompts: string[]) {
-    setQuestion(nextPrompts[nextIndex] ?? FACT_PROMPTS[0]);
+    setQuestion(nextPrompts[nextIndex] ?? FACT_PROMPTS[0] ?? "");
     setOptionTexts(["", "", "", ""]);
     setCorrectIdx(null);
     setBuildIndex(nextIndex);
@@ -141,7 +146,9 @@ function Index() {
         setQuizIndex(quizIndex + 1);
         setChosen(null);
       } else {
-        const correct = next.filter((a) => a.chosenText === a.fact.options.find((o) => o.correct)?.text).length;
+        const correct = next.filter(
+          (a) => a.chosenText === a.fact.options.find((o) => o.correct)?.text,
+        ).length;
         const score = Math.round((correct / next.length) * 100);
         setLastScore(score);
         const stored: StoredQuiz = {
@@ -199,7 +206,9 @@ function Index() {
       <Shell>
         <Header />
         <section className="px-5 pt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">The friendship test</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">
+            The friendship test
+          </p>
           <h1 className="heading-display mt-3 text-[42px] text-balance">
             How well do you actually know your friends?
           </h1>
@@ -209,7 +218,10 @@ function Index() {
         </section>
 
         <section className="px-5 pt-6">
-          <label className="text-[11px] font-bold uppercase tracking-[0.15em] text-ink/40" htmlFor="friend">
+          <label
+            className="text-[11px] font-bold uppercase tracking-[0.15em] text-ink/40"
+            htmlFor="friend"
+          >
             Who are you quizzing yourself on?
           </label>
           <div className="mt-2 flex gap-2">
@@ -237,14 +249,18 @@ function Index() {
             <div className="relative rounded-2xl bg-white p-5 ring-1 ring-black/5">
               <div className="absolute inset-0 -z-10 translate-x-1.5 translate-y-1.5 rounded-2xl bg-sun/50" />
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal">Saved quiz</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal">
+                  Saved quiz
+                </span>
                 {saved.bestScore != null && (
                   <span className="text-[11px] font-semibold text-ink/45">
                     Best score {saved.bestScore}%
                   </span>
                 )}
               </div>
-              <p className="mt-2 font-display text-2xl font-bold tracking-tight">{saved.friendName}</p>
+              <p className="mt-2 font-display text-2xl font-bold tracking-tight">
+                {saved.friendName}
+              </p>
               <p className="mt-0.5 text-sm text-ink/55">
                 {saved.totalQuestions} facts waiting to be guessed
               </p>
@@ -280,7 +296,13 @@ function Index() {
     const done = buildIndex >= QUIZ_SIZE;
     return (
       <Shell>
-        <Header right={<span className="text-xs font-semibold uppercase tracking-[0.15em] text-ink/45">Step 2 of 3</span>} />
+        <Header
+          right={
+            <span className="text-xs font-semibold uppercase tracking-[0.15em] text-ink/45">
+              Step 2 of 3
+            </span>
+          }
+        />
         <div className="px-5 pt-4">
           <Progress value={(done ? QUIZ_SIZE : buildIndex) / QUIZ_SIZE} />
         </div>
@@ -299,7 +321,10 @@ function Index() {
               <div className="relative">
                 <div className="absolute inset-0 translate-x-2 translate-y-2 rotate-2 rounded-2xl bg-sun/50" />
                 <div className="absolute inset-0 translate-x-1 translate-y-1 -rotate-1 rounded-2xl bg-rose/40" />
-                <div className="relative rounded-2xl bg-white p-5 ring-1 ring-black/5 anim-flip" key={buildIndex}>
+                <div
+                  className="relative rounded-2xl bg-white p-5 ring-1 ring-black/5 anim-flip"
+                  key={buildIndex}
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-coral">
                       Fact {String(buildIndex + 1).padStart(2, "0")}
@@ -502,10 +527,16 @@ function Index() {
   return (
     <Shell>
       <Header
-        right={<span className="text-xs font-semibold uppercase tracking-[0.15em] text-ink/45">Step 3 of 3</span>}
+        right={
+          <span className="text-xs font-semibold uppercase tracking-[0.15em] text-ink/45">
+            Step 3 of 3
+          </span>
+        }
       />
       <section className="px-5 pt-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-ink/40">Score reveal</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-ink/40">
+          Score reveal
+        </p>
         <div className="relative mt-3 overflow-hidden rounded-2xl bg-ink p-5 text-paper anim-pop">
           {["left-8", "left-24", "left-40", "left-56", "left-72"].map((pos, i) => (
             <span
@@ -566,7 +597,10 @@ function Index() {
                 </div>
                 <p className="mt-2 text-xs text-ink/60">
                   {right ? (
-                    <>You said <span className="font-semibold text-teal">{correctText}</span>. Correct.</>
+                    <>
+                      You said <span className="font-semibold text-teal">{correctText}</span>.
+                      Correct.
+                    </>
                   ) : (
                     <>
                       You said <span className="font-semibold text-coral">{chosenText}</span> — it's{" "}
