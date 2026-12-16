@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Pencil, RefreshCw, Share2, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Pencil, RefreshCw, Share2, Sparkles } from "lucide-react";
 import {
   FACT_PROMPTS,
   QUIZ_SIZE,
@@ -15,20 +15,20 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "KnowYou — How well do you actually know your friends?" },
+      { title: "KnowYou | The friendship quiz" },
       {
         name: "description",
         content:
-          "Write the facts only a real friend would know, take the quiz, and get your friendship score.",
+          "Write a quiz about a friend, guess the answers, and see how many little things you remember.",
       },
-      { property: "og:title", content: "KnowYou — How well do you actually know your friends?" },
+      { property: "og:title", content: "KnowYou | The friendship quiz" },
       {
         property: "og:description",
         content:
-          "Write the facts only a real friend would know, take the quiz, and get your friendship score.",
+          "Write a quiz about a friend, guess the answers, and see how many little things you remember.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
@@ -203,92 +203,154 @@ function Index() {
 
   if (screen === "home") {
     return (
-      <Shell>
-        <Header />
-        <section className="px-5 pt-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-coral">
-            The friendship test
-          </p>
-          <h1 className="heading-display mt-3 text-[42px] text-balance">
-            How well do you actually know your friends?
-          </h1>
-          <p className="mt-3 max-w-[34ch] text-sm text-ink/60 text-pretty">
-            Write the facts only a real friend would know. Take the quiz. Face the score.
-          </p>
-        </section>
-
-        <section className="px-5 pt-6">
-          <label
-            className="text-[11px] font-bold uppercase tracking-[0.15em] text-ink/40"
-            htmlFor="friend"
-          >
-            Who are you quizzing yourself on?
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              id="friend"
-              value={friendName}
-              maxLength={30}
-              onChange={(e) => setFriendName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && startBuild(friendName)}
-              placeholder="e.g. Maya"
-              className="min-w-0 flex-1 rounded-xl bg-paper px-4 py-3.5 font-display text-lg font-semibold ring-1 ring-ink/10 outline-none placeholder:font-body placeholder:text-sm placeholder:font-normal placeholder:text-ink/35 focus:ring-2 focus:ring-coral"
-            />
+      <div className="mx-auto w-full max-w-6xl px-5 font-body text-ink sm:px-9">
+        <header className="flex items-center justify-between gap-4 border-b border-ink/15 py-5">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-xl bg-coral font-display text-xl font-bold text-ink"
+            >
+              K
+            </span>
+            <span className="font-display text-xl font-bold tracking-tight">KnowYou</span>
           </div>
-          <button
-            onClick={() => startBuild(friendName)}
-            disabled={!friendName.trim()}
-            className="mt-3 w-full rounded-xl bg-coral py-4 font-display text-lg font-bold tracking-tight text-paper ring-1 ring-coral/40 transition enabled:hover:brightness-105 disabled:opacity-40"
+          <a
+            href="#how-to-play"
+            className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-bold underline decoration-ink/30 underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            Build the quiz
-          </button>
-        </section>
-
-        {saved && (
-          <section className="px-5 pt-7 anim-rise">
-            <div className="relative rounded-2xl bg-white p-5 ring-1 ring-black/5">
-              <div className="absolute inset-0 -z-10 translate-x-1.5 translate-y-1.5 rounded-2xl bg-sun/50" />
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal">
-                  Saved quiz
-                </span>
-                {saved.bestScore != null && (
-                  <span className="text-[11px] font-semibold text-ink/45">
-                    Best score {saved.bestScore}%
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 font-display text-2xl font-bold tracking-tight">
-                {saved.friendName}
+            How to play <ArrowDown aria-hidden="true" className="size-4" />
+          </a>
+        </header>
+        <main>
+          <section
+            className="grid items-center gap-10 pt-10 pb-9 sm:pt-16 lg:grid-cols-[1fr_0.83fr] lg:gap-16 lg:pt-20 lg:pb-16"
+            aria-labelledby="landing-title"
+          >
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-paper px-3 py-1.5 text-xs font-bold tracking-wide">
+                <span aria-hidden="true" className="size-2 rounded-full bg-coral" /> The friendship
+                quiz
               </p>
-              <p className="mt-0.5 text-sm text-ink/55">
-                {saved.totalQuestions} facts waiting to be guessed
+              <h1
+                id="landing-title"
+                className="mt-5 max-w-[16ch] font-display text-[clamp(2.5rem,6.25vw,5rem)] leading-[0.99] font-black tracking-[-0.045em] text-balance"
+              >
+                How well do you know your mates?
+              </h1>
+              <p className="mt-5 max-w-[40ch] text-base leading-relaxed text-ink/80 sm:text-lg">
+                Their coffee order. Their karaoke song. Turn the little things you know about a
+                friend into a quiz and see what you remember.
               </p>
-              <div className="mt-4 flex gap-2">
-                <button
-                  onClick={retakeSaved}
-                  className="flex-1 rounded-xl bg-ink py-3.5 text-sm font-bold text-paper"
-                >
-                  Take it now
-                </button>
-                <button
-                  onClick={clearSaved}
-                  aria-label="Delete saved quiz"
-                  className="grid size-11 place-items-center self-center rounded-xl bg-cream text-ink/50 ring-1 ring-ink/10"
-                >
-                  <RefreshCw className="size-4" />
-                </button>
-              </div>
+              <form
+                className="mt-7 max-w-lg"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  startBuild(friendName);
+                }}
+              >
+                <label htmlFor="friend" className="block text-sm font-bold">
+                  Who's the quiz about?
+                </label>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="friend"
+                    value={friendName}
+                    maxLength={30}
+                    onChange={(event) => setFriendName(event.target.value)}
+                    placeholder="e.g. Maya"
+                    autoComplete="off"
+                    required
+                    className="min-h-12 min-w-0 flex-1 rounded-xl border border-ink/30 bg-paper px-4 text-base placeholder:text-ink/55 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!friendName.trim()}
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-paper enabled:hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:bg-ink/10 disabled:text-ink/65"
+                  >
+                    Build a quiz <ArrowRight aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
+              </form>
             </div>
+            <QuizExample />
           </section>
-        )}
 
-        <div className="mt-auto px-5 pb-7 pt-8">
-          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/35">
-            Be honest. Or don't.
-          </p>
-        </div>
-      </Shell>
+          {saved && (
+            <section aria-label="Saved quiz" className="mb-10 max-w-lg">
+              <div className="relative rounded-2xl bg-white p-5 ring-1 ring-black/5">
+                <div className="absolute inset-0 -z-10 translate-x-1.5 translate-y-1.5 rounded-2xl bg-sun/50" />
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal">
+                    Saved quiz
+                  </span>
+                  {saved.bestScore != null && (
+                    <span className="text-[11px] font-semibold text-ink/45">
+                      Best score {saved.bestScore}%
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 font-display text-2xl font-bold tracking-tight">
+                  {saved.friendName}
+                </p>
+                <p className="mt-0.5 text-sm text-ink/55">
+                  {saved.totalQuestions} facts waiting to be guessed
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    onClick={retakeSaved}
+                    className="flex-1 rounded-xl bg-ink py-3.5 text-sm font-bold text-paper"
+                  >
+                    Take it now
+                  </button>
+                  <button
+                    onClick={clearSaved}
+                    aria-label="Delete saved quiz"
+                    className="grid size-11 place-items-center self-center rounded-xl bg-cream text-ink/50 ring-1 ring-ink/10"
+                  >
+                    <RefreshCw className="size-4" />
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          <section
+            id="how-to-play"
+            className="scroll-mt-5 border-t border-ink/15 pt-8 pb-10 sm:pt-10"
+            aria-labelledby="how-title"
+          >
+            <h2 id="how-title" className="font-display text-3xl font-bold tracking-tight">
+              How to play
+            </h2>
+            <ol className="mt-5 grid list-none gap-3 sm:grid-cols-3">
+              <li className="rounded-2xl border border-ink/15 bg-paper px-5 py-4">
+                <span className="font-display text-sm font-black">01</span>
+                <h3 className="mt-1 font-display text-xl font-bold">Pick a mate</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink/80">
+                  Start with a name or nickname.
+                </p>
+              </li>
+              <li className="rounded-2xl border border-ink/15 bg-paper px-5 py-4">
+                <span className="font-display text-sm font-black">02</span>
+                <h3 className="mt-1 font-display text-xl font-bold">Make the quiz</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink/80">
+                  Use the prompts or write your own. Add a right answer and a few decoys.
+                </p>
+              </li>
+              <li className="rounded-2xl border border-ink/15 bg-paper px-5 py-4">
+                <span className="font-display text-sm font-black">03</span>
+                <h3 className="mt-1 font-display text-xl font-bold">See how you did</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink/80">
+                  Take the quiz, see your score, or share your result.
+                </p>
+              </li>
+            </ol>
+            <p className="mt-5 text-sm text-ink/80">
+              No account needed. Your last completed quiz is saved in this browser.
+            </p>
+          </section>
+        </main>
+      </div>
     );
   }
 
@@ -641,6 +703,40 @@ function Index() {
         </button>
       </section>
     </Shell>
+  );
+}
+
+function QuizExample() {
+  return (
+    <figure className="relative isolate mx-auto w-full max-w-[29rem] px-2 pt-5 pb-3 sm:px-5 sm:pt-8 sm:pb-5">
+      <div
+        aria-hidden="true"
+        className="absolute inset-3 -z-10 rotate-3 rounded-3xl border border-ink/20 bg-rose sm:inset-6"
+      />
+      <div className="relative -rotate-2 rounded-3xl border border-ink/20 bg-paper p-5 shadow-lg shadow-ink/10 sm:p-7">
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-3 text-xs font-bold tracking-wide uppercase">
+          Sample question
+          <span className="rounded-full bg-sun px-2.5 py-1">01 / 06</span>
+        </figcaption>
+        <p className="mt-4 font-display text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
+          What's Maya's coffee order?
+        </p>
+        <ul className="mt-4 grid list-none grid-cols-2 gap-2 text-sm font-bold">
+          <li className="flex items-center rounded-xl border border-ink/20 bg-cream p-2.5 sm:p-3">
+            Flat white
+          </li>
+          <li className="flex items-center justify-between gap-1 rounded-xl border border-ink/25 bg-teal/35 p-2.5 sm:p-3">
+            Iced latte <Check aria-label="Correct answer" className="size-4 shrink-0" role="img" />
+          </li>
+          <li className="flex items-center rounded-xl border border-ink/20 bg-cream p-2.5 sm:p-3">
+            Cappuccino
+          </li>
+          <li className="flex items-center rounded-xl border border-ink/20 bg-cream p-2.5 sm:p-3">
+            Black coffee
+          </li>
+        </ul>
+      </div>
+    </figure>
   );
 }
 
