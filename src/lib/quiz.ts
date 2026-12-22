@@ -82,6 +82,20 @@ export function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+// Prompt positions can be revisited after skips; saved-fact count cannot.
+export function factId(buildIndex: number, savedCount: number): string {
+  return `fact-${buildIndex}-${savedCount}`;
+}
+
+// Saved quizzes from older versions may contain duplicate IDs. Cache by the
+// actual fact, not its ID, so choices always belong to the visible question.
+export function shuffledOptionsForFact(
+  fact: Fact,
+  previous: { fact: Fact; options: Option[] } | null,
+): { fact: Fact; options: Option[] } {
+  return previous?.fact === fact ? previous : { fact, options: shuffle(fact.options) };
+}
+
 const STORAGE_KEY = "knowyou:quiz";
 
 export function loadQuiz(): StoredQuiz | null {
