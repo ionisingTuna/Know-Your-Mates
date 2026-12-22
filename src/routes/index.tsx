@@ -6,9 +6,11 @@ import {
   QUIZ_SIZE,
   type Fact,
   type StoredQuiz,
+  factId,
   loadQuiz,
   saveQuiz,
   shuffle,
+  shuffledOptionsForFact,
   verdictFor,
 } from "@/lib/quiz";
 
@@ -64,10 +66,7 @@ function Index() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [answered, setAnswered] = useState<AnsweredFact[]>([]);
   const [lastScore, setLastScore] = useState(0);
-  const shuffledRef = useRef<{ id: string; options: { text: string; correct: boolean }[] }>({
-    id: "",
-    options: [],
-  });
+  const shuffledRef = useRef<ReturnType<typeof shuffledOptionsForFact> | null>(null);
 
   const canSave = useMemo(() => {
     const filled = optionTexts.map((t) => t.trim()).filter(Boolean);
@@ -103,7 +102,7 @@ function Index() {
   function saveFact() {
     if (!canSave) return;
     const fact: Fact = {
-      id: `fact-${buildIndex}`,
+      id: factId(buildIndex, draftFacts.length),
       question: question.trim().endsWith("?") ? question.trim() : `${question.trim()}?`,
       options: optionTexts
         .map((text, i) => ({ text: text.trim(), correct: i === correctIdx }))
@@ -515,9 +514,7 @@ function Index() {
       setScreen("home");
       return null;
     }
-    if (shuffledRef.current.id !== fact.id) {
-      shuffledRef.current = { id: fact.id, options: shuffle(fact.options) };
-    }
+    shuffledRef.current = shuffledOptionsForFact(fact, shuffledRef.current);
     const options = shuffledRef.current.options;
     const correctText = fact.options.find((o) => o.correct)?.text ?? "";
     return (
