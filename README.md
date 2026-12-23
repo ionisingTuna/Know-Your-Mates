@@ -4,6 +4,12 @@ KnowYou is a browser app for tracking how well you know your friends.
 
 [Open KnowYou](https://know-your-mates.lovable.app/)
 
+## Screenshots
+
+![KnowYou’s public landing page with a built-in sample multiple-choice question](./sample-quiz-question.png)
+
+The built-in example shows how a friendship quiz looks.
+
 ## Development
 
 You need Node.js and npm ([install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)).
