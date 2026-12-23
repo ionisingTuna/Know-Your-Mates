@@ -14,3 +14,23 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Code architecture
+
+```mermaid
+flowchart TD
+    App["TanStack Start: home route"] --> Build["Build a quiz from prompts and answer choices"]
+    Build --> Save["Persist the quiz on this device"]
+    Save --> Quiz["Play the quiz and record answers"]
+    Quiz --> Score["Display score and progress"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    Repo["Clone with Node.js and npm installed"] --> Install["npm install"]
+    Install --> Dev["npm run dev"]
+    Dev --> Browse["Open the dev URL and build a test quiz"]
+```
