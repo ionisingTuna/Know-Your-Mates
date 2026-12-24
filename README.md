@@ -4,6 +4,8 @@ KnowYou is a browser app for tracking how well you know your friends.
 
 [Open KnowYou](https://know-your-mates.lovable.app/)
 
+https://github.com/user-attachments/assets/f8e7e97f-1c3a-4d4d-9805-62cfd9572470
+
 ▶️ [Watch the promo video](https://github.com/ionisingTuna/Know-Your-Mates/releases/download/v0.1.0/know-your-mates.mp4)
 
 ## Screenshots
